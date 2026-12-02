@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.viewModelScope
+import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
@@ -162,10 +163,10 @@ class CanvasScreen(
     override fun createViewModel() = CanvasViewModel(store, id)
 
     private fun rename() {
-        navigateTo(
-            screenFactory = { TextEditorScreen(it, title = "Name", initialValue = viewModel.sketch.value.name, submitLabel = "SAVE") },
-            resultCallback = { viewModel.rename(it) },
-        )
+        val name = viewModel.sketch.value.name
+        editText(title = "Name", text = name, singleLine = true, autoCapitalize = name.isEmpty(), submitLabel = "SAVE") { result ->
+            if (result is LightTextEditResult.Submitted) viewModel.rename(result.text)
+        }
     }
 
     @Composable
